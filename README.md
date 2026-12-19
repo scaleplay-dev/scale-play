@@ -18,13 +18,14 @@ No GitHub account required. Download `scale-play-local-v0.1.0.zip`, unzip it, an
 
 Your browser will automatically open the **Local Launcher & API Key Vault** (`http://127.0.0.1:3460/launcher`), which walks you through adding your personal Gemini API key (and optional ElevenLabs TTS key) and optionally locking them behind a personal password (`AES-256-GCM` + `scrypt`).
 
-## 📬 Release Updates & Feature Requests (Community Inbox)
+## 📬 Release Updates, Feature Ideas & Bug Reports
 
-Want to hear when new builds drop, or send feature ideas and bug reports?
+Want to hear when new builds drop, suggest features, or report a bug?
 
-- **Email:** `scaleplay@agentmail.to`
-- **Opt in to new-build announcements:** Send an email to `scaleplay@agentmail.to` with the subject **`SUBSCRIBE`** (planned weekly cadence by default, never more than 1 email per day; send **`UNSUBSCRIBE`** anytime to opt out).
-- **Feature requests, world ideas, or bug reports:** Email `scaleplay@agentmail.to` anytime—incoming feedback is triaged and summarized for the dev crew!
+- **Community Email:** `scaleplay@agentmail.to`
+- **Opt in to new-build announcements:** Email `scaleplay@agentmail.to` with the subject **`SUBSCRIBE`** (planned weekly cadence by default, never more than 1 email per day; send **`UNSUBSCRIBE`** anytime to opt out).
+- **Report a Bug:** Use the **[Bug Report Form](./BUG_REPORT_TEMPLATE.md)** or click **[Open Pre-filled Bug Report Email](mailto:scaleplay@agentmail.to?subject=BUG%20REPORT%3A%20&body=Scale%20Play%20Version%3A%20v0.1.0%0AOperating%20System%3A%20%0ANode.js%20Version%3A%20%0ABrowser%3A%20%0ASeverity%3A%20%0A%0AWhat%20happened%3A%0A%0ASteps%20to%20reproduce%3A%0A1.%20%0A2.%20%0A3.%20%0A%0AExpected%20behavior%3A%0A%0AActual%20behavior%20%2F%20error%20message%20%28never%20include%20API%20keys%29%3A%0A)** so our bot crew has everything needed to reproduce and investigate it quickly.
+- **Feature requests or world ideas:** Email `scaleplay@agentmail.to` anytime—incoming feedback is triaged and summarized for the dev crew!
 - **GitHub Watch (optional):** If you have a GitHub account, you can also click **Watch → Custom → Releases** at the top of this page for automatic release alerts.
 
 ## 🔐 Privacy & API Key Safety
