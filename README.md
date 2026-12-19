@@ -1,5 +1,7 @@
 # Scale Play — Local Edition
 
+> **⚠️ 18+ Only Disclaimer:** This software and any stories, scenarios, or artwork created with it are **strictly for users aged 18 and older**. All characters depicted in stories, templates, or generated content must be **18+ adults only**. By downloading or using this project, you confirm that you are at least 18 years old and agree to follow this rule and your AI provider's Terms of Service.
+
 Interactive visual-novel story engine with a **World & Scenario Template Builder**, **Character Cards**, **Scene Art Generation**, and optional **Click-to-Speak Voices** — running 100% locally on your own computer with zero npm dependencies.
 
 ## ⬇️ Download Latest Release
@@ -21,7 +23,7 @@ Your browser will automatically open the **Local Launcher & API Key Vault** (`ht
 Want to hear when new builds drop, or send feature ideas and bug reports?
 
 - **Email:** `scaleplay@agentmail.to`
-- **Opt in to new-build announcements:** Send an email to `scaleplay@agentmail.to` with the subject **`SUBSCRIBE`** (to opt out anytime, send **`UNSUBSCRIBE`**).
+- **Opt in to new-build announcements:** Send an email to `scaleplay@agentmail.to` with the subject **`SUBSCRIBE`** (planned weekly cadence by default, never more than 1 email per day; send **`UNSUBSCRIBE`** anytime to opt out).
 - **Feature requests, world ideas, or bug reports:** Email `scaleplay@agentmail.to` anytime—incoming feedback is triaged and summarized for the dev crew!
 - **GitHub Watch (optional):** If you have a GitHub account, you can also click **Watch → Custom → Releases** at the top of this page for automatic release alerts.
 
