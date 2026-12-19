@@ -1,5 +1,19 @@
 # Scale Play — Changelog
 
+## v0.2.0 (2026-12-19)
+- Added an inspiration credit and direct link to `https://gtsplay.app` on the app home page.
+- Added **[FREE_AND_LOCAL_SETUP_GUIDE.md](./FREE_AND_LOCAL_SETUP_GUIDE.md)** and a one-click **Engine & Keys** sidebar link so users can run 100% free locally or on free tiers and switch engines on the fly mid-story.
+- **Local & Free-Tier Story Engines:** New **Story Engine** choice in the Launcher — *Google Gemini* or *Local / OpenAI-Compatible*. Works with free local apps (Ollama, LM Studio, koboldcpp) and free-tier cloud APIs (OpenRouter free models, Groq) through the standard OpenAI `/chat/completions` API. No Gemini key required for local engines.
+- **One-Click Presets:** Ollama (`http://127.0.0.1:11434/v1`), LM Studio (`http://127.0.0.1:1234/v1`), koboldcpp (`http://127.0.0.1:5001/v1`), OpenRouter (`https://openrouter.ai/api/v1`), and Groq (`https://api.groq.com/openai/v1`) fill in the Base URL and a sensible model name.
+- **Test Connection & List Models:** 🔍 Test Connection & List Models checks your endpoint (`/models`) and shows clickable model chips so you can pick a model without typing it.
+- **Plain-Prose Fallback:** Smaller local models that answer with plain prose instead of JSON still play normally — the reply is cleaned up and shown as the story text.
+- **Image Engine Selector:** Choose *Google Gemini*, *Local Stable Diffusion WebUI / Forge* (`http://127.0.0.1:7860`, start it with `--api`), or *Off (Text-Only)*. Local SD images are saved to `assets/pov/`.
+- **Launcher Status:** The Status card now shows the active Story Engine (with model and Base URL) and Image Engine.
+- **Vault Support:** Provider settings are saved in the same plain `config/keys.json` or password-locked `config/keys.enc` vault as before. API keys for hosted providers stay optional and are never shown in the UI or API responses.
+- **Privacy Cleanup:** Removed leftover personal player-name references from built-in prompts and opening text so the shareable build is fully generic.
+- **Docs:** 18+ users & 18+ characters disclaimer and bug report link (see `BUG_REPORT_TEMPLATE.md`).
+- Still zero npm dependencies (Node.js 18+ built-in `fetch`).
+
 ## v0.1.0 (2026-12-19)
 - **World & Scenario Template Builder:** Full custom world editor with Plot-vs-Romance balance, social/economic class, global Unpredictability (temperature) slider, Scale & Population rules, Race prevalence editor, Default Cast cards with role templates & spontaneous NPC spawning, Situation & Footwear toggles, and Image Prompt / Sensory defaults (`artPrefs` + `sensory`).
 - **Pre-Built Starter Templates:** Includes *The Summoned Tiny (Guild Fantasy)* with Neri Ash, *Royal Court Giantess*, *Modern Shrunken Slice-of-Life*, and *Blank Custom World*, plus clean `.scaleplay-template.json` Export & Import.
