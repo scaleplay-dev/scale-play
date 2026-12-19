@@ -16,6 +16,15 @@ No GitHub account required. Download `scale-play-local-v0.1.0.zip`, unzip it, an
 
 Your browser will automatically open the **Local Launcher & API Key Vault** (`http://127.0.0.1:3460/launcher`), which walks you through adding your personal Gemini API key (and optional ElevenLabs TTS key) and optionally locking them behind a personal password (`AES-256-GCM` + `scrypt`).
 
+## 📬 Release Updates & Feature Requests (Community Inbox)
+
+Want to hear when new builds drop, or send feature ideas and bug reports?
+
+- **Email:** `scaleplay@agentmail.to`
+- **Opt in to new-build announcements:** Send an email to `scaleplay@agentmail.to` with the subject **`SUBSCRIBE`** (to opt out anytime, send **`UNSUBSCRIBE`**).
+- **Feature requests, world ideas, or bug reports:** Email `scaleplay@agentmail.to` anytime—incoming feedback is triaged and summarized for the dev crew!
+- **GitHub Watch (optional):** If you have a GitHub account, you can also click **Watch → Custom → Releases** at the top of this page for automatic release alerts.
+
 ## 🔐 Privacy & API Key Safety
 
 - Runs strictly on `127.0.0.1` (your own machine only).
