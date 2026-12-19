@@ -8,7 +8,7 @@ Interactive visual-novel story engine with a **World & Scenario Template Builder
 
 👉 **[Download Scale Play (Latest Release)](https://github.com/scaleplay-dev/scale-play/releases/latest)**
 
-No GitHub account required. Download `scale-play-local-v0.2.0.zip`, unzip it, and run the launcher for your OS:
+No GitHub account required. Download `scale-play-local-v0.3.0.zip`, unzip it, and run the launcher for your OS:
 
 1. **Install Node.js 18+ (LTS)** if you don't already have it: https://nodejs.org/
 2. **Double-click the launcher inside the unzipped folder:**
@@ -40,3 +40,12 @@ Want to hear when new builds drop, suggest features, or report a bug?
 ## 📜 Version History
 
 See **[CHANGELOG.md](./CHANGELOG.md)** and the **[Releases Archive](https://github.com/scaleplay-dev/scale-play/releases)** for current and previous builds.
+
+## v0.3.0: Upgrades and Content Settings
+
+- **Your saves and settings carry over between versions.** Stories, character cards, custom templates, generated artwork, and API key settings are stored in a persistent user data folder. If you are upgrading from v0.1.0 or v0.2.0, use **Saves, Settings & Upgrading Versions** in the Launcher to import your older folder.
+- **Content Settings** is in the app sidebar. Content category toggles start on. Turning one off hides its template options and keeps that content out of stories and images.
+- **Optional theme modes** for massively oversized body parts, furry characters, and dungeon-style isekai adventure start off. Turn one on to show its template options.
+- **Menu Customization** lets you set each template option to Default, Always show, or Always hide.
+- **Custom Negative Prompt** lets you list anything else to exclude from stories and images.
+
