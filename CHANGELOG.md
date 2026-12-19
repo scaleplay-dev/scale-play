@@ -1,5 +1,11 @@
 # Scale Play — Changelog
 
+## v0.3.0 (2026-12-19)
+- **Persistent User Data Across Upgrades:** Stories, character cards, custom templates, generated scene artwork, and your API key vault now live in a standard per-user app data folder outside the unzipped app (`%APPDATA%\ScalePlay` on Windows, `~/Library/Application Support/ScalePlay` on macOS, `~/.local/share/scale-play` on Linux). Downloading and unzipping any future version automatically preserves everything.
+- **One-Click Upgrade Import (v0.1 / v0.2 → v0.3+):** Added a **Saves, Settings & Upgrading Versions** card in the Launcher (`POST /api/storage/import`) to non-destructively copy saves, templates, artwork, and keys from any older Scale Play folder in one click.
+- **Automatic Legacy Migration & Portable Mode:** If legacy `config/`, `data/`, or `assets/` folders exist inside the app directory, Scale Play migrates them automatically without overwriting newer files. Power users can still opt into portable mode via an empty `portable.flag` file or the `SCALEPLAY_DATA_DIR` environment variable.
+- **Content Settings:** New **Content Settings** page in the sidebar. Content category toggles start on; turning one off hides its template options and excludes that content from stories and images. Optional theme modes for massively oversized body parts, furry characters, and dungeon-style isekai adventure start off and reveal their template options when enabled. A custom negative prompt lets users list anything else to exclude. Settings are saved in the persistent user data folder. A **Menu Customization** submenu lets users set each template option to Default, Always show, or Always hide.
+
 ## v0.2.0 (2026-12-19)
 - Added an inspiration credit and direct link to `https://gtsplay.app` on the app home page.
 - Added **[FREE_AND_LOCAL_SETUP_GUIDE.md](./FREE_AND_LOCAL_SETUP_GUIDE.md)** and a one-click **Engine & Keys** sidebar link so users can run 100% free locally or on free tiers and switch engines on the fly mid-story.
