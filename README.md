@@ -8,7 +8,7 @@ Interactive visual-novel story engine with a **World & Scenario Template Builder
 
 👉 **[Download Scale Play (Latest Release)](https://github.com/scaleplay-dev/scale-play/releases/latest)**
 
-No GitHub account required. Download `scale-play-local-v0.1.0.zip`, unzip it, and run the launcher for your OS:
+No GitHub account required. Download `scale-play-local-v0.2.0.zip`, unzip it, and run the launcher for your OS:
 
 1. **Install Node.js 18+ (LTS)** if you don't already have it: https://nodejs.org/
 2. **Double-click the launcher inside the unzipped folder:**
@@ -16,7 +16,9 @@ No GitHub account required. Download `scale-play-local-v0.1.0.zip`, unzip it, an
    - **macOS:** `Start Scale Play.command` *(first time: right-click → Open if macOS asks)*
    - **Linux:** `./start-scale-play.sh` (or `node launcher.js`)
 
-Your browser will automatically open the **Local Launcher & API Key Vault** (`http://127.0.0.1:3460/launcher`), which walks you through adding your personal Gemini API key (and optional ElevenLabs TTS key) and optionally locking them behind a personal password (`AES-256-GCM` + `scrypt`).
+Your browser will automatically open the **Local Launcher & API Key Vault** (`http://127.0.0.1:3460/launcher`), where you can run **100% free & local** (Ollama, LM Studio, koboldcpp — zero API keys), use **free-tier cloud models** (Groq, OpenRouter `:free`), or plug in **Google Gemini** (+ optional ElevenLabs voices) and switch modes on the fly via **Engine & Keys** in the sidebar. Keys can also be locked behind a personal password (`AES-256-GCM` + `scrypt`).
+
+👉 **New to local/free setups?** Read **[FREE_AND_LOCAL_SETUP_GUIDE.md](./FREE_AND_LOCAL_SETUP_GUIDE.md)** for a quick step-by-step walkthrough.
 
 ## 📬 Release Updates, Feature Ideas & Bug Reports
 
