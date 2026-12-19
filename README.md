@@ -1,1 +1,28 @@
-# scale-play
+# Scale Play — Local Edition
+
+Interactive visual-novel story engine with a **World & Scenario Template Builder**, **Character Cards**, **Scene Art Generation**, and optional **Click-to-Speak Voices** — running 100% locally on your own computer with zero npm dependencies.
+
+## ⬇️ Download Latest Release
+
+👉 **[Download Scale Play (Latest Release)](https://github.com/scaleplay-dev/scale-play/releases/latest)**
+
+No GitHub account required. Download `scale-play-local-v0.1.0.zip`, unzip it, and run the launcher for your OS:
+
+1. **Install Node.js 18+ (LTS)** if you don't already have it: https://nodejs.org/
+2. **Double-click the launcher inside the unzipped folder:**
+   - **Windows:** `Start Scale Play.bat`
+   - **macOS:** `Start Scale Play.command` *(first time: right-click → Open if macOS asks)*
+   - **Linux:** `./start-scale-play.sh` (or `node launcher.js`)
+
+Your browser will automatically open the **Local Launcher & API Key Vault** (`http://127.0.0.1:3460/launcher`), which walks you through adding your personal Gemini API key (and optional ElevenLabs TTS key) and optionally locking them behind a personal password (`AES-256-GCM` + `scrypt`).
+
+## 🔐 Privacy & API Key Safety
+
+- Runs strictly on `127.0.0.1` (your own machine only).
+- Keys stay local in `./config/keys.json` (plain) or `./config/keys.enc` (password-locked vault, decrypted into RAM only).
+- Exporting a Story Template (`.scaleplay-template.json`) never includes your API keys or private saves.
+- See **[API_KEY_SECURITY_GUIDE.md](./API_KEY_SECURITY_GUIDE.md)** for minimum key permissions, spending/quota limiters, and the step-by-step password-locking manual.
+
+## 📜 Version History
+
+See **[CHANGELOG.md](./CHANGELOG.md)** and the **[Releases Archive](https://github.com/scaleplay-dev/scale-play/releases)** for current and previous builds.
