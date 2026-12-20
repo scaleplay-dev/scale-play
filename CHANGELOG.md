@@ -1,5 +1,17 @@
 # Scale Play — Changelog
 
+## v0.4.0 (2026-12-20)
+- **Local Profiles & Password Protection:** Create optional local profiles with a username and optional salted-scrypt password. Each profile keeps separate worlds, stories, templates, character cards, content settings, and generated images. The first profile inherits existing local data.
+- **Inactivity Timeout & Autosave Indicator:** Optional automatic sign-out after inactivity (keeping saved progress intact), plus a live sidebar autosave timestamp.
+- **Feedback & Bug Report (Zero-Backend):** Sidebar buttons and modal to email suggestions to `scaleplay@agentmail.to`, open a pre-filled GitHub Issue with optional non-sensitive system info, or copy to clipboard.
+- **Plot Pace Slider & OOC Plot Direction:** 1–5 Plot Pace slider right next to Send (`Linger` → `Big beat`), optional Out-of-Character Plot Direction input, and inline `[bracketed]` OOC note parsing so you can steer pacing without breaking scene immersion.
+- **1st-Person / 3rd-Person Image POV Toggle:** Quick toggle beside the composer to switch scene illustrations between true first-person tiny POV and third-person framing.
+- **Natural Scene Endings:** Per-turn story instructions now prevent immersion-breaking `"now, do you want to do A or B?"` menu prompts so turns read like a natural story.
+- **Floating `?` Quick Guide:** Context-aware `?` help button on every screen with click-to-expand explanations for toggles, sliders, and settings.
+- **Light Theme Overhaul (`Paper` → `Light`) & Custom Background Image:** Renamed `Paper` to `Light` with full high-contrast styling across every button, input, pill, card, modal, and story bubble, plus a **Custom image** upload (up to 8 MB, stored locally) with frosted translucent panels and a one-click **Clear** button.
+- **Local API Keys Manager (Content Settings):** Add or remove provider API keys in a masked password box with permission checkboxes (`Story text generation`, `Image generation`, `Voice / TTS narration`), saved only into a local owner-readable file (`data/api-keys.json`) on your own computer.
+- **Export Custom Worlds:** Documented template export/import (`.scaleplay-template.json`) for sharing custom worlds with zero API keys or private saves.
+
 ## v0.3.0 (2026-12-19)
 - **Persistent User Data Across Upgrades:** Stories, character cards, custom templates, generated scene artwork, and your API key vault now live in a standard per-user app data folder outside the unzipped app (`%APPDATA%\ScalePlay` on Windows, `~/Library/Application Support/ScalePlay` on macOS, `~/.local/share/scale-play` on Linux). Downloading and unzipping any future version automatically preserves everything.
 - **One-Click Upgrade Import (v0.1 / v0.2 → v0.3+):** Added a **Saves, Settings & Upgrading Versions** card in the Launcher (`POST /api/storage/import`) to non-destructively copy saves, templates, artwork, and keys from any older Scale Play folder in one click.

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scale Play</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <button class="brand" id="homeBtn" type="button">Scale Play</button>
+      <p class="tag">Tiny POV stories</p>
+      <nav class="nav" aria-label="Main navigation">
+        <button type="button" class="nav-item is-active" id="navExplore" data-view="worlds">Explore worlds</button>
+        <button type="button" class="nav-item" id="navTemplates" data-view="templates">Templates &amp; Builder</button>
+        <button type="button" class="nav-item" id="navStories" data-view="stories">My stories</button>
+        <button type="button" class="nav-item" id="navSettings" data-view="settings">Content Settings</button>
+        <a class="nav-item nav-launcher" id="navLauncher" href="/launcher">Engine &amp; Keys</a>
+      </nav>
+      <div class="bg-picker" id="bgPicker" aria-label="Site background">
+        <p class="bg-label">Background</p>
+        <button type="button" data-bg="midnight">Midnight</button>
+        <button type="button" data-bg="light">Light</button>
+        <button type="button" data-bg="rose">Rose</button>
+        <button type="button" data-bg="forest">Forest</button>
+        <div class="bg-custom-row">
+          <label class="bg-upload-btn" for="bgImageInput">Custom image</label>
+          <input type="file" id="bgImageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          <button type="button" id="bgImageClear" class="bg-clear-btn hidden">Clear</button>
+        </div>
+      </div>
+      <section class="card-panel hidden" id="cardPanel" aria-label="Character cards">
+        <h2>Character cards</h2>
+        <div id="cardList"></div>
+        <button type="button" class="continue-btn" id="editCardBtn">Edit Character Card</button>
+        <form class="card-editor hidden" id="cardEditor">
+          <label>Card
+            <select id="cardPick"></select>
+          </label>
+          <label>Name <input id="cardName" maxlength="80"></label>
+          <label>Role <input id="cardRole" maxlength="120"></label>
+          <label>Personality <textarea id="cardPersonality" rows="4" maxlength="4000"></textarea></label>
+          <label>Appearance <textarea id="cardAppearance" rows="4" maxlength="4000"></textarea></label>
+          <label>Notes <textarea id="cardNotes" rows="3" maxlength="4000"></textarea></label>
+          <div class="card-editor-actions">
+            <button type="submit">Save card</button>
+            <button type="button" id="cardCancel">Cancel</button>
+          </div>
+        </form>
+        <div class="pref-sliders">
+          <label>Reply length <span id="replyLengthVal"></span>
+            <input type="range" id="replyLength" min="1" max="5" step="1">
+          </label>
+          <p class="slider-ends"><span>Shorter</span><span>Longer</span></p>
+          <label>Worldbuilding detail <span id="worldDetailVal"></span>
+            <input type="range" id="worldDetail" min="1" max="5" step="1">
+          </label>
+          <p class="slider-ends"><span>Lighter</span><span>Deeper</span></p>
+          <label>Image style <span id="imageStyleVal"></span>
+            <input type="range" id="imageStyle" min="1" max="5" step="1">
+          </label>
+          <p class="slider-ends"><span>Realistic</span><span>Anime</span></p>
+        </div>
+        <p class="scene-note" id="cardStatus"></p>
+      </section>
+      <div class="support-links" aria-label="Feedback and bug reports">
+        <button type="button" class="support-btn" id="feedbackOpenBtn">Send Feedback</button>
+        <button type="button" class="support-btn" id="bugReportOpenBtn">Report a Bug</button>
+      </div>
+      <p class="side-note">Adults only. You are always the tiny. Each world keeps its own thread.</p>
+    </aside>
+
+    <div class="stage">
+      <main id="worlds" class="worlds">
+        <div class="hero">
+          <p class="kicker">Interactive scale stories</p>
+          <h1>Play as a tiny.<br><em>See it from your point of view.</em></h1>
+          <p class="lede">Pick a world, type what you say or do, and the scene is illustrated from down at ground level.</p>
+          <p class="inspiration-note">Originally inspired by <a href="https://gtsplay.app" target="_blank" rel="noopener noreferrer">gtsplay.app</a> — be sure to check them out too!</p>
+        </div>
+        <div class="grid" id="worldGrid"></div>
+      </main>
+
+      <main id="scenarios" class="worlds hidden">
+        <div class="hero">
+          <p class="kicker" id="scenarioKicker">Scenarios</p>
+          <h1 id="scenarioWorld">Choose your scenario</h1>
+          <p class="lede">Pick a starting scenario for this world.</p>
+          <button type="button" class="back-link" id="scenarioBack">Back to worlds</button>
+        </div>
+        <div class="grid" id="scenarioGrid"></div>
+      </main>
+
+
+      <main id="templates" class="templates hidden">
+        <div class="hero tpl-hero">
+          <p class="kicker">World &amp; Scenario Studio</p>
+          <h1>Templates &amp; Custom Worlds</h1>
+          <p class="lede">Start from a preset, build your own world from scratch, or import and export clean JSON templates to share.</p>
+          <div class="tpl-top-actions">
+            <button type="button" class="tpl-btn primary" id="tplNewBtn">+ New Custom World</button>
+            <button type="button" class="tpl-btn" id="tplImportBtn">Import JSON</button>
+            <input type="file" id="tplImportFile" accept=".json,application/json" hidden>
+          </div>
+        </div>
+
+        <section class="tpl-library" aria-label="Template library">
+          <h2 class="tpl-section-title">Starter Presets</h2>
+          <div class="tpl-grid" id="tplBuiltinGrid"></div>
+          <h2 class="tpl-section-title">My Saved Templates</h2>
+          <div class="tpl-grid" id="tplCustomGrid"></div>
+        </section>
+
+        <section class="tpl-builder hidden" id="tplBuilder" aria-label="Custom World Builder">
+          <div class="tpl-builder-head">
+            <div>
+              <p class="kicker">World Builder</p>
+              <h2 id="tplBuilderHeading">Customize World</h2>
+            </div>
+            <button type="button" class="tpl-btn" id="tplCloseBuilder">Back to templates</button>
+          </div>
+
+          <form id="tplForm" class="tpl-form">
+            <details class="tpl-card" open>
+              <summary>1. World, Tone &amp; Scenario</summary>
+              <div class="tpl-fields">
+                <label>Template / World Name
+                  <input id="fName" maxlength="80" required placeholder="e.g., Skyreach Catgirl Guild">
+                </label>
+                <label>Short Summary
+                  <input id="fSummary" maxlength="280" placeholder="One-line blurb shown on the template card">
+                </label>
+                <label>Custom Scenario Description
+                  <textarea id="fDescription" rows="4" maxlength="4000" placeholder="Describe your starting setting, hook, and world premise..."></textarea>
+                </label>
+                <div class="tpl-row-2">
+                  <label>Plot vs. Romance Focus (<span id="fFocusVal">3 — Balanced</span>)
+                    <input type="range" id="fFocus" min="1" max="5" step="1" value="3">
+                    <span class="slider-ends"><span>Plot-focused</span><span>Romance-focused</span></span>
+                  </label>
+                  <label>Unpredictability / Temperature (<span id="fTempVal">0.90</span>)
+                    <input type="range" id="fTemp" min="0.2" max="1.5" step="0.05" value="0.9">
+                    <span class="slider-ends"><span>Steady (0.2)</span><span>Wild (1.5)</span></span>
+                  </label>
+                </div>
+                <label>Social / Economic Class Focus
+                  <select id="fSocialClass">
+                    <option value="any">Any / Open</option>
+                    <option value="royalty">Royalty</option>
+                    <option value="nobility">Nobility</option>
+                    <option value="merchant">Merchant / Guild</option>
+                    <option value="commoner">Commoner / Everyday</option>
+                    <option value="adventurer">Adventurer</option>
+                    <option value="mixed">Mixed classes</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details class="tpl-card" open>
+              <summary>2. Scale, Population &amp; Races</summary>
+              <div class="tpl-fields">
+                <div class="tpl-row-2">
+                  <label>Scale Premise
+                    <select id="fScaleMode">
+                      <option value="shrunken_player">Shrunken Player (normal-sized world)</option>
+                      <option value="true_giantess">True Giantesses (normal-sized player &amp; most others)</option>
+                    </select>
+                  </label>
+                  <label>Scale Size / Height
+                    <input id="fScaleSize" maxlength="80" list="scaleSizePresets" placeholder="e.g., 2 cm tiny or 60 ft giantesses">
+                    <datalist id="scaleSizePresets">
+                      <option value="2 cm tiny (1:90 scale)">
+                      <option value="2 inches tall (1:35 scale)">
+                      <option value="6 inches tall (1:12 scale)">
+                      <option value="30 ft true giantesses (5x scale)">
+                      <option value="60 ft true giantesses (10x scale)">
+                      <option value="150 ft true giantesses (25x scale)">
+                      <option value="500 ft true giantesses (85x scale)">
+                    </datalist>
+                  </label>
+                </div>
+                <div class="tpl-row-2">
+                  <label>Population / Giantess Distribution
+                    <select id="fPopRule">
+                      <option value="all_female">All-female characters only</option>
+                      <option value="only_females_giant">Only females are gigantic</option>
+                      <option value="only_attractive_females_giant">Only attractive females are gigantic</option>
+                      <option value="mixed">Mixed population</option>
+                      <option value="custom">Custom rule</option>
+                    </select>
+                  </label>
+                  <label>Population Note (optional)
+                    <input id="fPopNote" maxlength="240" placeholder="Extra detail on who is giant or present">
+                  </label>
+                </div>
+                <div class="tpl-subblock">
+                  <div class="tpl-subhead">
+                    <strong>Race Prevalence</strong>
+                    <div class="tpl-inline-add">
+                      <input id="fNewRaceName" maxlength="48" placeholder="Add race (e.g., Bunnygirls)">
+                      <button type="button" class="tpl-btn small" id="fAddRaceBtn">+ Add Race</button>
+                    </div>
+                  </div>
+                  <div id="fRaceList" class="tpl-race-list"></div>
+                </div>
+              </div>
+            </details>
+
+            <details class="tpl-card" open>
+              <summary>3. Default Cast &amp; Character Spawning</summary>
+              <div class="tpl-fields">
+                <div class="tpl-row-2">
+                  <label>Max Main Characters
+                    <input type="number" id="fMaxCast" min="1" max="12" value="4">
+                  </label>
+                  <label>Spontaneous New Characters
+                    <select id="fSpawnRate">
+                      <option value="never">Never (stick to default cast)</option>
+                      <option value="rare">Rare</option>
+                      <option value="occasional">Occasional</option>
+                      <option value="frequent">Frequent</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="tpl-subblock">
+                  <div class="tpl-subhead">
+                    <strong>Default Cast Cards</strong>
+                    <button type="button" class="tpl-btn small" id="fAddCastBtn">+ Add Character Card</button>
+                  </div>
+                  <div id="fCastList" class="tpl-cast-list"></div>
+                </div>
+              </div>
+            </details>
+
+            <details class="tpl-card" open>
+              <summary>4. Situations, Boundaries &amp; Footwear</summary>
+              <div class="tpl-fields">
+                <div class="tpl-tri-grid">
+                  <label data-content-option="safeSquishing">Safe squishing
+                    <select id="fSitSquish">
+                      <option value="want">Want to experience</option>
+                      <option value="neutral">Neutral / if steered</option>
+                      <option value="avoid">Completely avoid</option>
+                    </select>
+                  </label>
+                  <label data-content-option="vore">Vore
+                    <select id="fSitVore">
+                      <option value="want">Want to experience</option>
+                      <option value="neutral">Neutral / if steered</option>
+                      <option value="avoid">Completely avoid</option>
+                    </select>
+                  </label>
+                  <label data-content-option="bodyClimbing">Body climbing &amp; exploring
+                    <select id="fSitClimb">
+                      <option value="want">Want to experience</option>
+                      <option value="neutral">Neutral / if steered</option>
+                      <option value="avoid">Completely avoid</option>
+                    </select>
+                  </label>
+                  <label data-content-option="tinySubservience">Tinies expected to be subservient
+                    <select id="fSitSubservient">
+                      <option value="want">Want / expected</option>
+                      <option value="neutral">Neutral / varies</option>
+                      <option value="avoid">Completely avoid</option>
+                    </select>
+                  </label>
+                </div>
+                <label data-content-option="footwear">Footwear Preference
+                  <select id="fFootwear">
+                    <option value="barefoot">Barefoot</option>
+                    <option value="socks">Socks</option>
+                    <option value="pantyhose">Pantyhose / tights</option>
+                    <option value="sneakers">Sneakers</option>
+                    <option value="heels">Heels</option>
+                    <option value="mixed">Mixed</option>
+                    <option value="no_preference">No preference</option>
+                  </select>
+                </label>
+                <label>Extra Situation / Boundary Notes
+                  <textarea id="fSitNotes" rows="2" maxlength="600" placeholder="Any extra themes to include or hard boundaries..."></textarea>
+                </label>
+              </div>
+            </details>
+
+            <details class="tpl-card" open>
+              <summary>5. Image Prompt &amp; Sensory Defaults</summary>
+              <div class="tpl-fields">
+                <label>Always Include in Every Image Prompt
+                  <textarea id="fArtAlways" rows="2" maxlength="800" placeholder="Tags or directives included in every scene illustration prompt..."></textarea>
+                </label>
+                <div class="tpl-row-2">
+                  <label>Art Style Lock
+                    <select id="fArtStyle">
+                      <option value="anime">Anime Visual Novel</option>
+                      <option value="semi_realistic">Semi-Realistic Illustrated</option>
+                      <option value="painterly_fantasy">Painterly Fantasy</option>
+                      <option value="realistic">Photorealistic</option>
+                      <option value="cel_shaded">Cel-Shaded Anime</option>
+                      <option value="custom">Custom style</option>
+                    </select>
+                  </label>
+                  <label>Custom Style Note (optional)
+                    <input id="fArtStyleCustom" maxlength="200" placeholder="e.g., 90s OVA cel look, soft watercolor">
+                  </label>
+                </div>
+                <div class="tpl-row-2">
+                  <label>Pose Preference
+                    <select id="fPosePref">
+                      <option value="mixed">Mixed</option>
+                      <option value="dynamic">Dynamic poses</option>
+                      <option value="static">Static / composed poses</option>
+                    </select>
+                  </label>
+                  <label>Default Camera POV
+                    <select id="fPovPref">
+                      <option value="first_person">First-person POV</option>
+                      <option value="third_person">Third-person view</option>
+                      <option value="situational">Situational</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="tpl-row-2">
+                  <div class="tpl-check-group" data-content-option="sensory">
+                    <span>Visual / Hygiene State</span>
+                    <div class="tpl-checks">
+                      <label class="tpl-check"><input type="checkbox" id="fHygClean" value="clean"> Clean</label>
+                      <label class="tpl-check"><input type="checkbox" id="fHygSweaty" value="sweaty"> Sweaty</label>
+                      <label class="tpl-check"><input type="checkbox" id="fHygDirty" value="dirty"> Dirty</label>
+                    </div>
+                  </div>
+                  <label data-content-option="sensory">Scent Preference (when relevant)
+                    <select id="fScent">
+                      <option value="pleasant">Pleasant smell</option>
+                      <option value="stinky">Stinky smell</option>
+                      <option value="neutral">Neutral</option>
+                      <option value="none">Don't mention scent</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </details>
+
+
+            <details class="tpl-card hidden" id="fThemeCard" open>
+              <summary>Optional Themes</summary>
+              <div class="tpl-fields">
+                <p class="scene-note">These options appear because you turned the matching modes on in Content Settings.</p>
+                <label class="tpl-check hidden" data-theme-option="oversizedBodyParts"><input type="checkbox" id="fThemeOversized"> Include massively oversized body parts</label>
+                <label class="tpl-check hidden" data-theme-option="furry"><input type="checkbox" id="fThemeFurry"> Include furry characters</label>
+                <label class="tpl-check hidden" data-theme-option="dungeonAdventure"><input type="checkbox" id="fThemeDungeon"> Focus on a dungeon-style isekai adventure</label>
+              </div>
+            </details>
+
+            <div class="tpl-actions-bar">
+              <button type="submit" class="tpl-btn" id="tplSaveBtn">Save Template</button>
+              <button type="button" class="tpl-btn" id="tplExportBtn">Export JSON</button>
+              <button type="button" class="tpl-btn primary" id="tplStartBtn">Start Story From This World</button>
+              <span class="scene-note" id="tplStatus"></span>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <main id="stories" class="stories hidden">
+        <div class="hero">
+          <p class="kicker">Saved threads</p>
+          <h1>My stories</h1>
+          <p class="lede">Open a world you already started. It picks up where that thread left off.</p>
+        </div>
+        <div class="story-list" id="storyList"></div>
+      </main>
+
+
+      <main id="settings" class="worlds hidden">
+        <div class="hero">
+          <p class="kicker">Preferences</p>
+          <h1>Content Settings</h1>
+          <p class="lede">Choose which kinds of content show up in the template menus. Content categories start on. Turn one off to hide its template options and keep it out of stories and images.</p>
+        </div>
+        <form id="contentSettingsForm" class="tpl-form">
+          <section class="tpl-card">
+            <h2 class="tpl-section-title">Content Categories</h2>
+            <p class="scene-note">On means the option stays available in the template builder. Off hides it and excludes that content.</p>
+            <div id="settingsCategories" class="settings-list"></div>
+          </section>
+          <section class="tpl-card">
+            <h2 class="tpl-section-title">Optional Theme Modes</h2>
+            <p class="scene-note">These start off so the menus stay simple. Turn one on to show its template options.</p>
+            <div id="settingsModes" class="settings-list"></div>
+          </section>
+          <details class="tpl-card" id="settingsMenuSubmenu">
+            <summary>Menu Customization</summary>
+            <div class="tpl-fields">
+              <p class="scene-note">Set any template option to always show or always hide. Default follows the content categories and optional modes above. The template name always stays visible.</p>
+              <div id="settingsMenuOptions" class="settings-menu-list"></div>
+            </div>
+          </details>
+          <section class="tpl-card">
+            <h2 class="tpl-section-title">Custom Negative Prompt</h2>
+            <label>Things to exclude from stories and images
+              <textarea id="settingsNegative" rows="4" maxlength="1000" placeholder="e.g., spiders, gore, modern technology"></textarea>
+            </label>
+            <p class="scene-note">Separate items with commas. These exclusions are added to image negative prompts and story instructions. The adults-only rule always stays on.</p>
+          </section>
+          <div class="tpl-actions-bar">
+            <button type="submit" class="tpl-btn primary">Save Content Settings</button>
+            <span class="scene-note" id="settingsStatus"></span>
+          </div>
+        </form>
+
+        <section class="tpl-card api-keys-card" id="apiKeysSection" aria-label="Local API Keys">
+          <h2 class="tpl-section-title">API Keys (Local Only)</h2>
+          <div class="key-privacy-note">
+            <strong>Local file only:</strong> Keys you paste here go straight from your clipboard into a masked password box and are saved only into a local file on your own computer (<code>data/api-keys.json</code>, owner-readable only). They are never sent to analytics, telemetry, or any external network tool — only directly to the provider you choose when that checked feature runs.
+          </div>
+          <div id="apiKeyList" class="api-key-list"></div>
+          <form id="apiKeyForm" class="api-key-form" autocomplete="off">
+            <div class="api-key-grid">
+              <label>Provider
+                <select id="apiKeyProvider">
+                  <option value="gemini">Gemini</option>
+                  <option value="elevenlabs">ElevenLabs</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="openai">OpenAI-compatible / Local</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>Label (optional)
+                <input type="text" id="apiKeyLabel" maxlength="80" placeholder="e.g., Personal Gemini key">
+              </label>
+            </div>
+            <label>API Key (masked password entry)
+              <input type="password" id="apiKeySecret" autocomplete="new-password" spellcheck="false" placeholder="Paste API key from clipboard…" required>
+            </label>
+            <fieldset class="api-key-perms">
+              <legend>Permissions this key may be used for</legend>
+              <label class="perm-check"><input type="checkbox" name="keyPerm" value="text" checked> Story text generation</label>
+              <label class="perm-check"><input type="checkbox" name="keyPerm" value="image"> Image generation</label>
+              <label class="perm-check"><input type="checkbox" name="keyPerm" value="tts"> Voice / TTS narration</label>
+            </fieldset>
+            <div class="tpl-actions-bar">
+              <button type="submit" class="tpl-btn primary">Add API Key</button>
+              <span class="scene-note" id="apiKeyStatus"></span>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <main id="play" class="play hidden">
+        <section class="conversation">
+          <div class="story-heading">
+            <div>
+              <p class="eyebrow" id="worldEyebrow"></p>
+              <h1 id="worldName"></h1>
+            </div>
+          </div>
+          <div class="chapter"><span></span>The story begins<span></span></div>
+          <div class="log" id="log"></div>
+          <div class="story-tools">
+            <button type="button" class="branch-btn" id="branchBtn">Branches</button>
+            <button type="button" class="resend-btn hidden" id="resendBtn">Resend</button>
+            <button type="button" class="continue-btn" id="continueBtn">Continue</button>
+            <button type="button" class="continue-btn" id="pokeBtn">Poke</button>
+            <span class="engine-toggle" id="engineToggle" role="group" aria-label="Story engine" title="Gemini answers directly. Crew sends your turn to the Grok Bot crew.">
+              <button type="button" data-engine="gemini">Gemini</button>
+              <button type="button" data-engine="crew">Crew</button>
+            </span>
+            <details class="model-settings" id="modelSettings">
+              <summary id="modelSummary">Models</summary>
+              <div class="model-settings-body">
+                <label>Text model <select id="textModelPick"></select></label>
+                <label>Images
+                  <span class="image-mode" id="imageModePick" role="group" aria-label="Image generation mode">
+                    <button type="button" data-mode="off">Off</button>
+                    <button type="button" data-mode="on-demand">On-demand</button>
+                    <button type="button" data-mode="auto">Auto</button>
+                  </span>
+                </label>
+                <label>Image model <select id="imageModelPick"></select></label>
+                <p class="model-note" id="modelNote"></p>
+              </div>
+            </details>
+            <span id="statusPill" class="pill">Ready</span>
+          </div>
+          <div class="composer-ooc-row">
+            <input type="text" id="plotDirection" class="plot-direction-input" maxlength="600" placeholder="Optional OOC plot direction (or use [brackets] inside your message)…" aria-label="Out-of-character plot direction">
+            <button type="button" id="imagePovToggle" class="pov-toggle-btn" title="Switch image perspective between 1st-person POV and 3rd-person">1st POV</button>
+          </div>
+          <form class="composer" id="composer">
+            <textarea id="actionText" rows="2" maxlength="2000" placeholder="What do you do or say? (Tip: wrap [OOC notes] in brackets)" aria-label="What do you do or say?"></textarea>
+            <div class="composer-send-col">
+              <label class="pace-wrap" title="How much plot progression you want on the next turn">
+                <span class="pace-head">Pace <strong id="plotPaceLabel">Steady</strong></span>
+                <input type="range" id="plotPace" min="1" max="5" step="1" value="3">
+              </label>
+              <button type="submit" id="sendBtn">Send</button>
+            </div>
+          </form>
+          <div class="prompts" id="prompts">
+            <button type="button" data-prompt="I hide and watch.">Hide</button>
+            <button type="button" data-prompt="I call out.">Call out</button>
+            <button type="button" data-prompt="I look around.">Explore</button>
+            <button type="button" data-prompt="I approach carefully.">Approach</button>
+            <button type="button" data-prompt="I ask for help.">Ask for help</button>
+          </div>
+        </section>
+        <aside class="latest-scene" aria-label="Scene list">
+          <h2>Scene list</h2>
+          <div class="scene-list" id="sceneList">
+            <div class="pov-empty" id="povEmpty">Scene illustrations will appear here.</div>
+          </div>
+          <p class="scene-loading hidden" id="sceneLoading">Drawing the next scene…</p>
+          <form class="scene-edit" id="sceneEditForm">
+            <label for="sceneEditText">Request an edit to the selected image</label>
+            <textarea id="sceneEditText" rows="3" maxlength="2000" placeholder="What should change in the latest picture?"></textarea>
+            <div class="scene-edit-actions">
+              <button type="submit" id="sceneEditBtn">Request edit</button>
+              <button type="button" id="animateBtn">Animate</button>
+            </div>
+          </form>
+          <button type="button" class="continue-btn" id="regenBtn" hidden>Regenerate</button>
+          <p class="scene-note" id="sceneEditStatus"></p>
+          <button type="button" class="show-more hidden" id="showMoreBtn">Show more...</button>
+          <div class="alt-list hidden" id="altList"></div>
+          <div class="edit-preview hidden" id="editPreview">
+            <img id="editPreviewImg" alt="Edited version of the latest scene">
+            <label class="use-edit"><input type="checkbox" id="useEditBox"> Use this edit in the story</label>
+          </div>
+          <div class="edit-preview hidden" id="animPreview">
+            <img id="animPreviewImg" alt="Animated version of the current scene">
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+  <div id="branchPanel" class="branch-panel hidden" role="dialog" aria-label="Story branches">
+    <div class="branch-card">
+      <div class="branch-head">
+        <h2>Branches</h2>
+        <button type="button" id="branchClose">Close</button>
+      </div>
+      <p class="branch-help">Split from an earlier moment, or return to a storyline you already have.</p>
+      <div id="branchList"></div>
+      <div id="momentList"></div>
+    </div>
+  </div>
+  <div id="feedbackPanel" class="branch-panel hidden" role="dialog" aria-label="Feedback and bug reports">
+    <div class="branch-card feedback-card">
+      <div class="branch-head">
+        <h2 id="feedbackTitle">Send Feedback</h2>
+        <button type="button" id="feedbackClose">Close</button>
+      </div>
+      <div class="feedback-tabs" role="tablist">
+        <button type="button" class="feedback-tab is-active" id="feedbackTabIdea" role="tab">Feedback / Idea</button>
+        <button type="button" class="feedback-tab" id="feedbackTabBug" role="tab">Bug Report</button>
+      </div>
+      <p class="branch-help" id="feedbackHelp">Got an idea to make Scale Play better? Write it below and send it to scaleplay@agentmail.to or open a GitHub issue.</p>
+      <textarea id="feedbackText" class="feedback-textarea" rows="6" maxlength="4000" placeholder="Share an idea, feature request, or improvement…"></textarea>
+      <label class="feedback-diag-toggle">
+        <input type="checkbox" id="feedbackDiag">
+        Include basic system info (version, OS, active models — never API keys or story text)
+      </label>
+      <pre id="feedbackDiagPreview" class="feedback-diag-preview hidden"></pre>
+      <div class="feedback-actions">
+        <button type="button" class="tpl-btn primary" id="feedbackEmailBtn">Email scaleplay@agentmail.to</button>
+        <button type="button" class="tpl-btn" id="feedbackGithubBtn">Open GitHub Issue</button>
+        <button type="button" class="tpl-btn" id="feedbackCopyBtn">Copy to clipboard</button>
+      </div>
+    </div>
+  </div>
+  <audio id="ttsAudio" hidden></audio>
+  <div id="toast" class="toast hidden"></div>
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-label="Scene illustration">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close illustration">Close</button>
+    <img id="lightboxImg" alt="Scene illustration, full view">
+  </div>
+  <script src="/app.js"></script>
+  <script src="/templates.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/profiles.js"></script>
+  <script src="/feedback.js"></script>
+  <script src="/help.js"></script>
+</body>
+</html>

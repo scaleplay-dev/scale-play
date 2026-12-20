@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scale Play — Local Launcher &amp; API Key Vault</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171b24;
+      --card-2: #1e2430;
+      --border: #2a3244;
+      --text: #eef1f7;
+      --muted: #9aa5b8;
+      --accent: #7c6df0;
+      --accent-2: #9b8df7;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --code-bg: #0b0e14;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 64px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.95rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .badge.good { border-color: rgba(52,211,153,0.45); color: var(--good); }
+    .badge.warn { border-color: rgba(251,191,36,0.45); color: var(--warn); }
+    .badge.bad  { border-color: rgba(248,113,113,0.45); color: var(--bad); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 22px; margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    .card h3 { margin: 16px 0 6px; font-size: 0.98rem; color: var(--accent-2); }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    code {
+      background: var(--code-bg); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 6px; font-size: 0.86rem; color: #c7d2fe;
+      word-break: break-all;
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin: 12px 0 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--code-bg); color: var(--text);
+      font-size: 0.95rem;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 0.92rem;
+      font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-2); }
+    .btn.danger { border-color: rgba(248,113,113,0.5); color: var(--bad); }
+    .btn.good { background: #10b981; border-color: #10b981; color: #052e16; }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    @media (max-width: 640px) { .mode-grid { grid-template-columns: 1fr; } }
+    .mode-opt {
+      border: 1px solid var(--border); background: var(--card-2); border-radius: 12px;
+      padding: 12px 14px; cursor: pointer;
+    }
+    .mode-opt.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .mode-opt strong { display: block; margin-bottom: 4px; }
+
+    .msg {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem;
+      display: none;
+    }
+    .msg.ok { display: block; background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: var(--good); }
+    .msg.err { display: block; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: var(--bad); }
+
+    ul, ol { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; font-size: 0.93rem; }
+    details {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-top: 12px;
+    }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.96rem; }
+    .hidden { display: none !important; }
+    .kv-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 0.9rem; margin-top: 8px; }
+    .kv-list dt { color: var(--muted); }
+    .kv-list dd { margin: 0; }
+    .mode-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 640px) { .mode-grid.three { grid-template-columns: 1fr; } }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .btn.chip { padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; }
+    .model-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 180px; overflow-y: auto; }
+    .model-list button { appearance: none; border: 1px solid var(--border); background: var(--code-bg); color: #c7d2fe; border-radius: 999px; padding: 4px 10px; font-size: 0.82rem; cursor: pointer; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .model-list button:hover, .model-list button.sel { border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Scale Play — Local Launcher <span style="font-size:0.55em;color:#9aa5b8;font-weight:500;">v0.4.0</span></h1>
+        <p class="subtitle">Bring-your-own-key local setup, security checklist, and optional password-locked vault.</p>
+      </div>
+      <div id="status-badge" class="badge">Checking vault…</div>
+    </div>
+
+    <!-- Current Status / Launch Card -->
+    <div class="card" id="ready-card">
+      <h2>Status &amp; Launch</h2>
+      <dl class="kv-list" id="vault-meta"></dl>
+      <div class="row">
+        <a id="open-app-btn" class="btn good hidden" href="/">▶ Open Scale Play</a>
+        <button id="lock-btn" class="btn hidden" type="button">🔒 Lock Keys (Clear from Memory)</button>
+        <button id="upgrade-btn" class="btn hidden" type="button">🛡️ Upgrade to Password-Locked Vault</button>
+        <button id="wipe-btn" class="btn danger hidden" type="button">🗑️ Remove Saved Keys</button>
+      </div>
+      <div id="status-msg" class="msg"></div>
+    </div>
+
+    <!-- Unlock Card (shown when encrypted vault is locked) -->
+    <div class="card hidden" id="unlock-card">
+      <h2>🔐 Unlock Your Password-Locked Vault</h2>
+      <p class="muted">
+        Your API keys are stored encrypted in <code id="enc-path-inline">config/keys.enc</code>.
+        Enter your vault password to decrypt them into memory for this session only (plaintext is never written to disk).
+      </p>
+      <label for="unlock-pwd">Vault Password</label>
+      <input id="unlock-pwd" type="password" placeholder="Enter your personal vault password" autocomplete="current-password" />
+      <div class="row">
+        <button id="unlock-btn" class="btn primary" type="button">Unlock &amp; Launch</button>
+      </div>
+      <div id="unlock-msg" class="msg"></div>
+    </div>
+
+    <!-- Setup / Update Keys Card -->
+    <div class="card" id="setup-card">
+      <h2>1. Configure Your Personal API Keys</h2>
+      <p class="muted">
+        Scale Play runs 100% locally on your computer (<code>127.0.0.1</code>). Your API keys are only ever sent
+        directly from your machine to Google Gemini (story + images) and optionally ElevenLabs (voice narration).
+        They are never shared with any third party, and exporting a Story Template never includes your keys.
+      </p>
+
+      <label>Story Engine — Choose Which AI Writes Your Story</label>
+      <div class="mode-grid">
+        <div class="mode-opt active" data-text="gemini" id="opt-text-gemini">
+          <strong>✨ Google Gemini</strong>
+          <span class="muted">Uses your Gemini API key (free tier available). Writes the story and can draw scene art.</span>
+        </div>
+        <div class="mode-opt" data-text="openai_compat" id="opt-text-openai">
+          <strong>🖥️ Local / OpenAI-Compatible</strong>
+          <span class="muted">Ollama, LM Studio, koboldcpp, OpenRouter, Groq — free local models or free-tier cloud APIs. No Gemini key needed.</span>
+        </div>
+      </div>
+
+      <div id="openai-fields" class="hidden">
+        <label>Quick Presets <span class="muted">(fills Base URL and a sensible model name)</span></label>
+        <div class="preset-row" id="preset-row">
+          <button type="button" class="btn chip" data-url="http://127.0.0.1:11434/v1" data-model="llama3.1:8b">Ollama (Local, Free)</button>
+          <button type="button" class="btn chip" data-url="http://127.0.0.1:1234/v1" data-model="local-model">LM Studio (Local, Free)</button>
+          <button type="button" class="btn chip" data-url="http://127.0.0.1:5001/v1" data-model="koboldcpp">koboldcpp (Local, Free)</button>
+          <button type="button" class="btn chip" data-url="https://openrouter.ai/api/v1" data-model="meta-llama/llama-3.3-70b-instruct:free">OpenRouter (Free Tier)</button>
+          <button type="button" class="btn chip" data-url="https://api.groq.com/openai/v1" data-model="llama-3.3-70b-versatile">Groq (Free Tier)</button>
+        </div>
+        <p class="muted" style="margin-top:6px;">Local apps must be running first (Ollama: <code>ollama serve</code>; LM Studio: start the Local Server; koboldcpp: launch with a model loaded).</p>
+
+        <label for="openai-url">Base URL</label>
+        <input id="openai-url" type="text" placeholder="http://127.0.0.1:11434/v1" autocomplete="off" spellcheck="false" />
+
+        <label for="openai-model">Model Name</label>
+        <input id="openai-model" type="text" placeholder="llama3.1:8b" autocomplete="off" spellcheck="false" />
+
+        <label for="openai-key">API Key <span class="muted">(optional — leave blank for local models like Ollama, LM Studio, koboldcpp)</span></label>
+        <input id="openai-key" type="password" placeholder="Optional — only for OpenRouter, Groq, or other hosted APIs" autocomplete="off" />
+
+        <div class="row">
+          <button id="test-openai-btn" class="btn" type="button">🔍 Test Connection &amp; List Models</button>
+        </div>
+        <div id="openai-test-msg" class="msg"></div>
+        <div id="openai-models" class="model-list"></div>
+      </div>
+
+      <label>Image Engine — Choose How Scene Art Is Drawn</label>
+      <div class="mode-grid three">
+        <div class="mode-opt active" data-image="gemini" id="opt-img-gemini">
+          <strong>🎨 Google Gemini</strong>
+          <span class="muted">Uses your Gemini API key.</span>
+        </div>
+        <div class="mode-opt" data-image="sd_webui" id="opt-img-sd">
+          <strong>🖼️ Local Stable Diffusion WebUI / Forge</strong>
+          <span class="muted">Free, runs on your own GPU (<code>http://127.0.0.1:7860</code>).</span>
+        </div>
+        <div class="mode-opt" data-image="off" id="opt-img-off">
+          <strong>📝 Off (Text-Only)</strong>
+          <span class="muted">No images; story text only.</span>
+        </div>
+      </div>
+
+      <div id="sd-fields" class="hidden">
+        <label for="sd-url">Stable Diffusion WebUI / Forge URL <span class="muted">(start it with <code>--api</code>)</span></label>
+        <input id="sd-url" type="text" placeholder="http://127.0.0.1:7860" autocomplete="off" spellcheck="false" />
+        <div class="row">
+          <button id="test-sd-btn" class="btn" type="button">🔍 Test Connection &amp; List Models</button>
+        </div>
+        <div id="sd-test-msg" class="msg"></div>
+        <div id="sd-models" class="model-list"></div>
+      </div>
+
+      <label for="gemini-key">Google Gemini API Key <span class="muted" id="gemini-key-note">(required — story &amp; scene generation)</span></label>
+      <input id="gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+
+      <label for="eleven-key">ElevenLabs API Key <span class="muted">(optional — click-to-speak character voices)</span></label>
+      <input id="eleven-key" type="password" placeholder="sk_... (leave blank to skip TTS)" autocomplete="off" />
+
+      <label>Storage Mode — Choose How Your Keys Are Saved Locally</label>
+      <div class="mode-grid">
+        <div class="mode-opt active" data-mode="encrypted" id="opt-encrypted">
+          <strong>🔒 Password-Locked Vault (Recommended)</strong>
+          <span class="muted">Saves encrypted <code>config/keys.enc</code> (AES-256-GCM + scrypt). Asks for your password once per launch; keys live only in memory while running.</span>
+        </div>
+        <div class="mode-opt" data-mode="plain" id="opt-plain">
+          <strong>📄 Standard Local File</strong>
+          <span class="muted">Saves to <code>config/keys.json</code> with owner-only file permissions. Auto-loads on launch with no password prompt.</span>
+        </div>
+      </div>
+
+      <div id="pwd-fields">
+        <label for="save-pwd">Create Vault Password <span class="muted">(min 6 characters — you'll enter this when launching)</span></label>
+        <input id="save-pwd" type="password" placeholder="Choose a memorable personal password" autocomplete="new-password" />
+        <label for="save-pwd-2">Confirm Vault Password</label>
+        <input id="save-pwd-2" type="password" placeholder="Re-enter your password" autocomplete="new-password" />
+      </div>
+
+      <div class="row">
+        <button id="save-btn" class="btn primary" type="button">Save Keys &amp; Continue</button>
+      </div>
+      <div id="save-msg" class="msg"></div>
+    </div>
+
+    <!-- Persistent Data & Upgrade Import -->
+    <section class="card" id="upgrade-import-card">
+      <h2>🔄 Saves, Settings &amp; Upgrading Versions</h2>
+      <p class="muted" style="margin-top:0;">
+        Starting in <strong>v0.4.0</strong>, your stories, character cards, custom templates, generated scene art, and API key vault are stored in a <strong>persistent user data folder</strong> outside the unzipped app folder. Whenever a new version drops, just unzip and launch it — everything carries over automatically.
+      </p>
+      <p class="muted" style="margin-top:6px;">
+        <strong>Upgrading from v0.1.0 or v0.2.0?</strong> Paste the folder path of your older Scale Play installation below to copy your old saves, templates, artwork, and keys into your persistent folder (your old folder stays untouched):
+      </p>
+      <div class="field">
+        <label for="import-folder-path">Older Scale Play folder path</label>
+        <input id="import-folder-path" type="text" placeholder="e.g. C:\Users\You\Downloads\scale-play-local-v0.2.0  or  ~/Downloads/scale-play-local" autocomplete="off" />
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer;">
+          <input id="import-overwrite" type="checkbox" style="width:auto;" />
+          <span>Overwrite existing files if there is a conflict (off by default to protect newer saves)</span>
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="import-folder-btn">📥 Import Saves, Templates &amp; Settings</button>
+      </div>
+      <div class="msg" id="import-msg"></div>
+    </section>
+
+    <!-- Security & Permissions Guide -->
+    <div class="card">
+      <h2>2. API Key Safety, Minimum Permissions &amp; Limiters</h2>
+      <p class="muted">Before creating or pasting your keys, we strongly recommend following these best practices so a stray leak can never rack up a surprise bill:</p>
+
+      <h3>Where Your Keys Live on This Computer</h3>
+      <ul>
+        <li><strong>Plain mode:</strong> <code id="guide-plain-path">./config/keys.json</code></li>
+        <li><strong>Password-locked mode:</strong> <code id="guide-enc-path">./config/keys.enc</code></li>
+        <li>The web server explicitly blocks <code>/config/</code> and <code>/data/</code> from HTTP access, and <code>.gitignore</code> excludes both key files so they aren't accidentally committed or zipped when sharing.</li>
+      </ul>
+
+      <h3>Recommended Minimum Permissions &amp; Spending Limiters</h3>
+      <ul>
+        <li><strong>Google Gemini API Key (required):</strong>
+          <ul>
+            <li><em>Minimum permission:</em> Create a dedicated key restricted strictly to the <strong>Generative Language API (Gemini API)</strong>—never attach Cloud Admin, Billing, Storage, or Compute roles.</li>
+            <li><em>Auto-shutoff on leak:</em> Google automatically scans public repos/pastes and disables leaked Gemini keys. Keeping a dedicated key for Scale Play means you can revoke and replace it in one click without breaking anything else.</li>
+            <li><em>Spending limiter:</em> In Google AI Studio / Google Cloud Console, set a <strong>monthly budget alert</strong> and <strong>daily request quota cap</strong> (or start on the free tier where available).</li>
+          </ul>
+        </li>
+        <li><strong>ElevenLabs API Key (optional, TTS only):</strong>
+          <ul>
+            <li><em>Minimum permission:</em> Create a scoped API key with <strong>only <code>Text-to-Speech: Access</code></strong> enabled. Leave Voices write, Billing, History delete, and Admin permissions turned OFF.</li>
+            <li><em>Usage limiter:</em> Set a hard <strong>monthly character limit</strong> on that scoped key in your ElevenLabs dashboard.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <details>
+        <summary>📖 Optional Tutorial: Step-by-Step Guide to Password-Locking Your Key File</summary>
+        <ol>
+          <li><strong>Use the Built-In Encrypted Vault (Easiest):</strong> Select <em>Password-Locked Vault</em> above, enter your keys, and pick a personal password. Scale Play derives a 256-bit key using <code>scrypt</code> + a random 16-byte salt and encrypts your keys with <code>AES-256-GCM</code> into <code>config/keys.enc</code>. Any old plaintext <code>config/keys.json</code> is automatically deleted.</li>
+          <li><strong>Already saved in plain mode?</strong> Click <em>Upgrade to Password-Locked Vault</em> in the Status card above—you'll set a password and Scale Play will encrypt and remove <code>keys.json</code> in one step.</li>
+          <li><strong>Locking when stepping away:</strong> Click <em>🔒 Lock Keys</em> at the top of this page (or close the launcher terminal) to wipe the decrypted keys from memory immediately.</li>
+          <li><strong>Extra OS-level protection (optional):</strong>
+            <ul>
+              <li><em>Windows:</em> Right-click <code>config/keys.enc</code> → Properties → Security → Advanced → Disable inheritance and keep only your own Windows user account.</li>
+              <li><em>macOS / Linux:</em> Scale Play automatically sets <code>chmod 600</code> (owner read/write only) on both <code>config/keys.json</code> and <code>config/keys.enc</code>.</li>
+            </ul>
+          </li>
+          <li><strong>If you ever suspect a leak:</strong> Immediately revoke the key in Google AI Studio or ElevenLabs, generate a fresh restricted key, and paste the new key into this launcher.</li>
+        </ol>
+        <p class="muted">A full offline copy of this manual is also included in <code>API_KEY_SECURITY_GUIDE.md</code> inside your Scale Play folder.</p>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'encrypted';
+    let textProviderChoice = 'gemini';
+    let imageProviderChoice = 'gemini';
+    let imageChoiceTouched = false;
+
+    function selectTextProvider(tp) {
+      textProviderChoice = tp === 'openai_compat' ? 'openai_compat' : 'gemini';
+      document.getElementById('opt-text-gemini').classList.toggle('active', textProviderChoice === 'gemini');
+      document.getElementById('opt-text-openai').classList.toggle('active', textProviderChoice === 'openai_compat');
+      document.getElementById('openai-fields').classList.toggle('hidden', textProviderChoice !== 'openai_compat');
+      const gl = document.getElementById('gemini-key-note');
+      if (gl) gl.textContent = textProviderChoice === 'openai_compat' ? '(optional — only needed if Image Engine is Google Gemini)' : '(required — story & scene generation)';
+      if (!imageChoiceTouched && textProviderChoice === 'openai_compat' && imageProviderChoice === 'gemini') selectImageProvider('off', false);
+      if (!imageChoiceTouched && textProviderChoice === 'gemini' && imageProviderChoice === 'off') selectImageProvider('gemini', false);
+    }
+
+    function selectImageProvider(ip, touched) {
+      imageProviderChoice = ['gemini', 'sd_webui', 'off'].includes(ip) ? ip : 'gemini';
+      if (touched) imageChoiceTouched = true;
+      document.getElementById('opt-img-gemini').classList.toggle('active', imageProviderChoice === 'gemini');
+      document.getElementById('opt-img-sd').classList.toggle('active', imageProviderChoice === 'sd_webui');
+      document.getElementById('opt-img-off').classList.toggle('active', imageProviderChoice === 'off');
+      document.getElementById('sd-fields').classList.toggle('hidden', imageProviderChoice !== 'sd_webui');
+    }
+
+    document.getElementById('opt-text-gemini').addEventListener('click', () => selectTextProvider('gemini'));
+    document.getElementById('opt-text-openai').addEventListener('click', () => selectTextProvider('openai_compat'));
+    document.getElementById('opt-img-gemini').addEventListener('click', () => selectImageProvider('gemini', true));
+    document.getElementById('opt-img-sd').addEventListener('click', () => selectImageProvider('sd_webui', true));
+    document.getElementById('opt-img-off').addEventListener('click', () => selectImageProvider('off', true));
+
+    document.getElementById('preset-row').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-url]');
+      if (!b) return;
+      document.getElementById('openai-url').value = b.dataset.url;
+      document.getElementById('openai-model').value = b.dataset.model;
+      document.getElementById('openai-models').innerHTML = '';
+      setMsg('openai-test-msg', '', true);
+    });
+
+    function renderModels(listId, models, onPick) {
+      const box = document.getElementById(listId);
+      box.innerHTML = '';
+      (models || []).forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = m;
+        b.addEventListener('click', () => {
+          box.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+          b.classList.add('sel');
+          if (onPick) onPick(m);
+        });
+        box.appendChild(b);
+      });
+    }
+
+    document.getElementById('test-openai-btn').addEventListener('click', async () => {
+      const baseUrl = document.getElementById('openai-url').value.trim();
+      const apiKey = document.getElementById('openai-key').value.trim();
+      if (!baseUrl) return setMsg('openai-test-msg', 'Enter a Base URL first (or click a preset).', false);
+      setMsg('openai-test-msg', 'Testing ' + baseUrl + ' …', true);
+      document.getElementById('openai-models').innerHTML = '';
+      try {
+        const res = await api('/api/vault/test-provider', { kind: 'openai_compat', baseUrl, apiKey: apiKey || undefined });
+        const n = (res.models || []).length;
+        setMsg('openai-test-msg', n ? 'Connected! Found ' + n + ' model' + (n === 1 ? '' : 's') + '. Click one to use it.' : 'Connected, but no models were listed. Type your model name manually.', true);
+        renderModels('openai-models', res.models, (m) => { document.getElementById('openai-model').value = m; });
+      } catch (e) {
+        setMsg('openai-test-msg', e.message, false);
+      }
+    });
+
+    document.getElementById('test-sd-btn').addEventListener('click', async () => {
+      const baseUrl = document.getElementById('sd-url').value.trim() || 'http://127.0.0.1:7860';
+      setMsg('sd-test-msg', 'Testing ' + baseUrl + ' …', true);
+      document.getElementById('sd-models').innerHTML = '';
+      try {
+        const res = await api('/api/vault/test-provider', { kind: 'sd_webui', baseUrl });
+        const n = (res.models || []).length;
+        setMsg('sd-test-msg', 'Connected! Stable Diffusion WebUI is reachable' + (n ? ' with ' + n + ' checkpoint' + (n === 1 ? '' : 's') + '.' : '.'), true);
+        renderModels('sd-models', res.models, null);
+      } catch (e) {
+        setMsg('sd-test-msg', e.message, false);
+      }
+    });
+
+    function setMsg(id, text, ok) {
+      const el = document.getElementById(id);
+      if (!text) { el.className = 'msg'; el.textContent = ''; return; }
+      el.className = 'msg ' + (ok ? 'ok' : 'err');
+      el.textContent = text;
+    }
+
+    function selectMode(mode) {
+      currentMode = mode;
+      document.getElementById('opt-encrypted').classList.toggle('active', mode === 'encrypted');
+      document.getElementById('opt-plain').classList.toggle('active', mode === 'plain');
+      document.getElementById('pwd-fields').classList.toggle('hidden', mode !== 'encrypted');
+    }
+
+    document.getElementById('opt-encrypted').addEventListener('click', () => selectMode('encrypted'));
+    document.getElementById('opt-plain').addEventListener('click', () => selectMode('plain'));
+
+    async function api(path, body) {
+      const res = await fetch(path, {
+        method: body ? 'POST' : 'GET',
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    let syncedFromStatus = false;
+    function renderStatus(v) {
+      const badge = document.getElementById('status-badge');
+      const meta = document.getElementById('vault-meta');
+      const openBtn = document.getElementById('open-app-btn');
+      const lockBtn = document.getElementById('lock-btn');
+      const upgradeBtn = document.getElementById('upgrade-btn');
+      const wipeBtn = document.getElementById('wipe-btn');
+      const unlockCard = document.getElementById('unlock-card');
+
+      document.getElementById('guide-plain-path').textContent = v.plainPath || './config/keys.json';
+      document.getElementById('guide-enc-path').textContent = v.encryptedPath || './config/keys.enc';
+      document.getElementById('enc-path-inline').textContent = v.encryptedPath || './config/keys.enc';
+
+      if (v.locked) {
+        badge.className = 'badge warn';
+        badge.textContent = '🔒 Vault Locked';
+      } else if (v.ready) {
+        badge.className = 'badge good';
+        badge.textContent = v.mode === 'encrypted' ? '🔓 Unlocked (Password Vault)' : '✅ Ready to Launch';
+      } else {
+        badge.className = 'badge bad';
+        badge.textContent = '⚙️ API Keys Not Configured';
+      }
+
+      const rows = [
+        ['Storage Mode', v.mode === 'encrypted' ? 'Password-locked AES-256-GCM vault (keys.enc)' : v.mode === 'plain' ? 'Standard local file (keys.json)' : v.mode === 'env' ? 'Environment variables' : 'Not configured yet'],
+        ['Active Key File', v.activeFile ? `<code>${v.activeFile}</code>` : 'None yet'],
+        ['User Data Folder', v.storage ? `<code>${esc(v.storage.userDataDir)}</code> (${v.storage.mode === 'portable' ? 'portable mode' : 'preserved across updates'})` : 'Default'],
+        ['Story Engine', v.locked ? 'Encrypted (unlock to see)' : v.textProvider === 'openai_compat' ? `Local / OpenAI-Compatible — <code>${esc(v.openaiModel || '(no model)')}</code> at <code>${esc(v.openaiBaseUrl || '')}</code>` : 'Google Gemini'],
+        ['Image Engine', v.locked ? 'Encrypted (unlock to see)' : v.imageProvider === 'sd_webui' ? `Local Stable Diffusion WebUI / Forge — <code>${esc(v.sdWebuiUrl || '')}</code>` : v.imageProvider === 'off' ? 'Off (text-only)' : 'Google Gemini'],
+        ['Gemini API Key', v.locked ? 'Encrypted (unlock to use)' : v.hasGemini ? `<code>${v.geminiPreview}</code>` : 'Not set'],
+        ['ElevenLabs Key', v.locked ? 'Encrypted (unlock to use)' : v.hasElevenLabs ? `<code>${v.elevenLabsPreview}</code>` : 'Optional — not set'],
+      ];
+      meta.innerHTML = rows.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('');
+
+      if (!syncedFromStatus && !v.locked && (v.mode === 'plain' || v.mode === 'encrypted' || v.mode === 'env')) {
+        syncedFromStatus = true;
+        selectTextProvider(v.textProvider);
+        if (v.openaiBaseUrl) document.getElementById('openai-url').value = v.openaiBaseUrl;
+        if (v.openaiModel) document.getElementById('openai-model').value = v.openaiModel;
+        if (v.sdWebuiUrl) document.getElementById('sd-url').value = v.sdWebuiUrl;
+        selectImageProvider(v.imageProvider, false);
+      }
+
+      openBtn.classList.toggle('hidden', !v.ready);
+      lockBtn.classList.toggle('hidden', !(v.mode === 'encrypted' && !v.locked));
+      upgradeBtn.classList.toggle('hidden', v.mode !== 'plain');
+      wipeBtn.classList.toggle('hidden', v.mode === 'unconfigured' || v.mode === 'env');
+      unlockCard.classList.toggle('hidden', !v.locked);
+    }
+
+    async function refresh() {
+      try {
+        const res = await api('/api/vault/status');
+        renderStatus(res.vault);
+      } catch (e) {
+        setMsg('status-msg', e.message, false);
+      }
+    }
+
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      setMsg('save-msg', '', true);
+      const geminiApiKey = document.getElementById('gemini-key').value.trim();
+      const elevenLabsApiKey = document.getElementById('eleven-key').value.trim();
+      const pwd = document.getElementById('save-pwd').value;
+      const pwd2 = document.getElementById('save-pwd-2').value;
+      if (currentMode === 'encrypted') {
+        if (pwd.length < 6) return setMsg('save-msg', 'Password must be at least 6 characters.', false);
+        if (pwd !== pwd2) return setMsg('save-msg', 'Passwords do not match.', false);
+      }
+      try {
+        const payload = {
+          textProvider: textProviderChoice,
+          imageProvider: imageProviderChoice,
+          geminiApiKey: geminiApiKey || undefined,
+          elevenLabsApiKey: elevenLabsApiKey || undefined,
+          mode: currentMode,
+          password: currentMode === 'encrypted' ? pwd : undefined,
+        };
+        if (textProviderChoice === 'openai_compat') {
+          payload.openaiBaseUrl = document.getElementById('openai-url').value.trim();
+          payload.openaiModel = document.getElementById('openai-model').value.trim();
+          const ok = document.getElementById('openai-key').value.trim();
+          if (ok) payload.openaiApiKey = ok;
+        }
+        if (imageProviderChoice === 'sd_webui') payload.sdWebuiUrl = document.getElementById('sd-url').value.trim() || 'http://127.0.0.1:7860';
+        const res = await api('/api/vault/save', payload);
+        document.getElementById('gemini-key').value = '';
+        document.getElementById('eleven-key').value = '';
+        document.getElementById('openai-key').value = '';
+        document.getElementById('save-pwd').value = '';
+        document.getElementById('save-pwd-2').value = '';
+        renderStatus(res.vault);
+        setMsg('save-msg', 'Keys saved locally! Click "Open Scale Play" above to start playing.', true);
+      } catch (e) {
+        setMsg('save-msg', e.message, false);
+      }
+    });
+
+    document.getElementById('unlock-btn').addEventListener('click', async () => {
+      setMsg('unlock-msg', '', true);
+      const pwd = document.getElementById('unlock-pwd').value;
+      try {
+        const res = await api('/api/vault/unlock', { password: pwd });
+        document.getElementById('unlock-pwd').value = '';
+        renderStatus(res.vault);
+        setMsg('unlock-msg', 'Vault unlocked! Redirecting to Scale Play…', true);
+        setTimeout(() => { window.location.href = '/'; }, 500);
+      } catch (e) {
+        setMsg('unlock-msg', e.message, false);
+      }
+    });
+
+    document.getElementById('unlock-pwd').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('unlock-btn').click();
+    });
+
+    document.getElementById('lock-btn').addEventListener('click', async () => {
+      const res = await api('/api/vault/lock', {});
+      renderStatus(res.vault);
+      setMsg('status-msg', 'Vault locked—decrypted keys cleared from memory.', true);
+    });
+
+    document.getElementById('upgrade-btn').addEventListener('click', async () => {
+      const pwd = prompt('Choose a vault password (min 6 characters) to encrypt config/keys.json into config/keys.enc:');
+      if (!pwd) return;
+      try {
+        const res = await api('/api/vault/encrypt', { password: pwd });
+        renderStatus(res.vault);
+        setMsg('status-msg', 'Upgraded! Your keys are now encrypted in config/keys.enc and keys.json was deleted.', true);
+      } catch (e) {
+        setMsg('status-msg', e.message, false);
+      }
+    });
+
+    document.getElementById('wipe-btn').addEventListener('click', async () => {
+      if (!confirm('Remove your saved local API key file from this computer?')) return;
+      const res = await api('/api/vault/wipe', {});
+      renderStatus(res.vault);
+      setMsg('status-msg', 'Local key file removed.', true);
+    });
+
+    document.getElementById('import-folder-btn').addEventListener('click', async () => {
+      setMsg('import-msg', 'Importing from older Scale Play folder…', true);
+      const sourcePath = document.getElementById('import-folder-path').value.trim();
+      const overwrite = document.getElementById('import-overwrite').checked;
+      if (!sourcePath) return setMsg('import-msg', 'Paste the folder path of your older Scale Play version first.', false);
+      try {
+        const res = await api('/api/storage/import', { sourcePath, overwrite });
+        const s = res.summary;
+        if (res.vault) {
+          syncedFromStatus = false;
+          renderStatus(res.vault);
+        }
+        setMsg(
+          'import-msg',
+          `Imported ${s.totalCopied} file(s) (config: ${s.config.copied}, saves/templates: ${s.data.copied}, artwork: ${s.assets.copied}; skipped ${s.totalSkipped} existing). Your older folder was not modified.`,
+          true
+        );
+      } catch (e) {
+        setMsg('import-msg', e.message, false);
+      }
+    });
+
+    refresh();
+  </script>
+</body>
+</html>
