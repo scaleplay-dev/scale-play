@@ -402,6 +402,10 @@
             <label>Things to exclude from stories and images
               <textarea id="settingsNegative" rows="4" maxlength="1000" placeholder="e.g., spiders, gore, modern technology"></textarea>
             </label>
+          <label class="field">
+            <span>Avoid words in story prose (comma-separated)</span>
+            <input type="text" id="settingsAvoidWords" maxlength="1000" placeholder="e.g., painless, anime">
+          </label>
             <p class="scene-note">Separate items with commas. These exclusions are added to image negative prompts and story instructions. The adults-only rule always stays on.</p>
           </section>
           <div class="tpl-actions-bar">
@@ -576,6 +580,7 @@
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close illustration">Close</button>
     <img id="lightboxImg" alt="Scene illustration, full view">
   </div>
+  <script src="/emoji-kit.js"></script>
   <script src="/app.js"></script>
   <script src="/templates.js"></script>
   <script src="/settings.js"></script>

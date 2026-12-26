@@ -37,3 +37,13 @@
 - **Pre-Built Starter Templates:** Includes *The Summoned Tiny (Guild Fantasy)* with Neri Ash, *Royal Court Giantess*, *Modern Shrunken Slice-of-Life*, and *Blank Custom World*, plus clean `.scaleplay-template.json` Export & Import.
 - **Local Launcher & Installer Wizard:** One-click launchers for Windows (`Start Scale Play.bat`), macOS (`Start Scale Play.command`), and Linux (`start-scale-play.sh`) with automatic Node 18+ check and browser-based setup wizard.
 - **API Key Security & Password-Locked Vault:** Supports standard local storage (`config/keys.json`) or AES-256-GCM + scrypt password-locked vault (`config/keys.enc`) decrypted into memory only, plus built-in minimum-permissions, quota-limiter, and security manual.
+## [0.5.0] - 2026-12-26
+
+### Added
+- **Twemoji renderer & modern Emoji Keyboard (`emoji-kit.js`):** Categorized emoji picker with instant keyword search, saved Recently Used strip, and crisp vector Twemoji rendering across Windows and mobile (with automatic offline fallback).
+- **WebGL 360° Equirectangular Panorama Viewer (`vn-pano.js`):** Zero-CDN interactive spherical panorama renderer (default 68° FOV, smooth drag/WASD/scroll-zoom controls, and Canvas 2D fallback).
+- **Editable Avoid Words in Content Settings:** Customize comma-separated words/phrases to keep out of story prose directly from Content Settings.
+
+### Improved
+- **ETag / `304 Not Modified` + automatic WebP negotiation:** Static images and assets now validate with `ETag` (`304`) and automatically serve `.webp` siblings when the browser sends `Accept: image/webp` (with `Vary: Accept`), cutting image bandwidth by up to ~89%.
+

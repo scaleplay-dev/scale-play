@@ -45,6 +45,7 @@
     for (const c of catalog.categories) cats.append(toggleRow('categories', c, current.categories[c.id] !== false));
     for (const m of catalog.modes) modes.append(toggleRow('modes', m, current.modes[m.id] === true));
     $('settingsNegative').value = current.customNegativePrompt || '';
+    if ($('settingsAvoidWords')) $('settingsAvoidWords').value = current.avoidWords || '';
     const menu = $('settingsMenuOptions');
     menu.innerHTML = '';
     let section = '';
@@ -143,6 +144,7 @@
       categories: { ...current.categories },
       modes: { ...current.modes },
       customNegativePrompt: $('settingsNegative').value,
+      avoidWords: $('settingsAvoidWords') ? $('settingsAvoidWords').value : (current.avoidWords || ''),
     };
     document.querySelectorAll('#contentSettingsForm input[type="checkbox"]').forEach((input) => {
       next[input.dataset.kind][input.dataset.id] = input.checked;

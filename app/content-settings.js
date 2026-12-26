@@ -78,7 +78,7 @@ function defaults() {
   for (const c of CATEGORIES) categories[c.id] = true;
   const modes = {};
   for (const m of MODES) modes[m.id] = false;
-  return { categories, modes, customNegativePrompt: '', menuOverrides: {} };
+  return { categories, modes, customNegativePrompt: '', avoidWords: 'painless, painlessly, anime', menuOverrides: {} };
 }
 
 function sanitize(raw) {
@@ -95,6 +95,9 @@ function sanitize(raw) {
   d.customNegativePrompt = typeof r.customNegativePrompt === 'string'
     ? r.customNegativePrompt.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 1000)
     : '';
+  d.avoidWords = typeof r.avoidWords === 'string'
+    ? r.avoidWords.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 1000)
+    : d.avoidWords;
   const overrides = r.menuOverrides && typeof r.menuOverrides === 'object' ? r.menuOverrides : {};
   d.menuOverrides = {};
   for (const opt of MENU_OPTIONS) {
@@ -183,6 +186,7 @@ function storyRules(settings) {
   if (!s.modes.furry) lines.push('- Furry characters mode is off. Do not introduce anthropomorphic furry characters.');
   if (!s.modes.oversizedBodyParts) lines.push('- Massively oversized body parts mode is off. Do not exaggerate body proportions beyond the world\'s normal scale premise.');
   if (s.customNegativePrompt) lines.push('- Custom exclusions from the player (never include in the story or image prompts): ' + s.customNegativePrompt);
+  if (s.avoidWords) lines.push('- Words/phrases to avoid in story narration and dialogue (player word-choice list): ' + s.avoidWords + '.');
   lines.push('- All characters are adults aged 18 or older.');
   lines.push('===== END CONTENT SETTINGS =====');
   return lines.join('\n');

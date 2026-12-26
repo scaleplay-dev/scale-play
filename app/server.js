@@ -86,12 +86,29 @@ function safeJoin(base, rel) {
   if (full !== base && !full.startsWith(base + path.sep)) return null;
   return full;
 }
-async function serveFile(res, file, cache) {
+async function serveFile(res, file, cache, req) {
   try {
-    const st = await fsp.stat(file);
+    let actualFile = file;
+    let negotiatedWebp = false;
+    if (/\.png$/i.test(file) && req && req.headers && /image\/webp/i.test(String(req.headers.accept || ''))) {
+      const webpSibling = file.replace(/\.png$/i, '.webp');
+      try {
+        const wst = await fsp.stat(webpSibling);
+        if (wst.isFile()) { actualFile = webpSibling; negotiatedWebp = true; }
+      } catch {}
+    }
+    const st = await fsp.stat(actualFile);
     if (!st.isFile()) return send(res, 404, { error: 'not found' });
-    const data = await fsp.readFile(file);
-    return send(res, 200, data, MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', { 'Cache-Control': cache });
+    const etag = '"' + (negotiatedWebp ? 'w-' : '') + st.size.toString(16) + '-' + Math.round(st.mtimeMs).toString(16) + '"';
+    const ct = MIME[path.extname(actualFile).toLowerCase()] || 'application/octet-stream';
+    const headers = { 'Cache-Control': cache, 'ETag': etag };
+    if (/\.png$/i.test(file)) headers['Vary'] = 'Accept';
+    if (req && req.headers && req.headers['if-none-match'] === etag) {
+      res.writeHead(304, Object.assign({ 'Content-Type': ct, 'X-Content-Type-Options': 'nosniff' }, headers));
+      return res.end();
+    }
+    const data = await fsp.readFile(actualFile);
+    return send(res, 200, data, ct, headers);
   } catch { return send(res, 404, { error: 'not found' }); }
 }
 function sessionPath(id) {
@@ -1325,7 +1342,7 @@ async function handleRequest(req, res) {
     if (m === 'GET' || m === 'HEAD') {
       if (p === '/' || p === '/index.html') return serveFile(res, path.join(PUBLIC, 'index.html'), 'no-cache');
       if (p === '/launcher' || p === '/launcher.html') return serveFile(res, path.join(PUBLIC, 'launcher.html'), 'no-cache');
-      if (p === '/styles.css' || p === '/app.js' || p === '/templates.js' || p === '/settings.js' || p === '/profiles.js' || p === '/feedback.js' || p === '/help.js') return serveFile(res, path.join(PUBLIC, p.slice(1)), 'no-cache');
+      if (p === '/styles.css' || p === '/emoji-kit.js' || p === '/vn-pano.js' || p === '/app.js' || p === '/templates.js' || p === '/settings.js' || p === '/profiles.js' || p === '/feedback.js' || p === '/help.js') return serveFile(res, path.join(PUBLIC, p.slice(1)), 'no-cache', req);
       if (p === '/api/vault/status') return send(res, 200, { ok: true, vault: keyvault.getStatus() }, undefined, { 'Cache-Control': 'no-store' });
       if (p === '/api/keys') return send(res, 200, publicKeysPayload(), undefined, { 'Cache-Control': 'no-store' });
       if (p === '/api/bg-image') {
@@ -2326,7 +2343,7 @@ const server = http.createServer((req, res) => {
   const p = url.pathname;
   const isStatic = req.method === 'GET' && (
     p === '/' || p === '/index.html' || p === '/launcher' || p === '/launcher.html' ||
-    p === '/styles.css' || p === '/app.js' || p === '/templates.js' || p === '/settings.js' ||
+    p === '/styles.css' || p === '/emoji-kit.js' || p === '/vn-pano.js' || p === '/app.js' || p === '/templates.js' || p === '/settings.js' ||
     p === '/profiles.js' || p === '/feedback.js' || p === '/favicon.ico'
   );
   const login = profiles.currentLogin(req);
